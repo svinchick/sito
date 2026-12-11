@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RobRun Spoofer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0d0d0d;
+      --border: #1f1f1f;
+      --text: #f0f0f0;
+      --muted: #666;
+      --red: #e10600;
+      --red-bright: #ff1a1a;
+      --red-dark: #8b0000;
+      --yellow: #ffcc00;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Mono", monospace;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: 
+        repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 40px,
+          rgba(225, 6, 0, 0.03) 40px,
+          rgba(225, 6, 0, 0.03) 80px
+        );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 20px 32px;
+      border-bottom: 3px solid var(--red);
+      background: #000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo span {
+      color: var(--red);
+    }
+
+    .logo-badge {
+      font-size: 0.6rem;
+      background: var(--red);
+      color: #000;
+      padding: 4px 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-family: "IBM Plex Mono", monospace;
+    }
+
+    .status {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: #22c55e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #22c55e, 0 0 20px #22c55e;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+      position: relative;
+      z-index: 5;
+    }
+
+    .warning-strip {
+      background: var(--red);
+      color: #000;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      padding: 8px 0;
+      width: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .warning-strip span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 18s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .content {
+      margin-top: 50px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 18px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tag::before,
+    .tag::after {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    h1 {
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: clamp(4rem, 14vw, 8.5rem);
+      line-height: 0.85;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      text-shadow: 4px 4px 0 #000, 8px 8px 0 rgba(225, 6, 0, 0.25);
+    }
+
+    h1 .red {
+      color: var(--red);
+      text-shadow: 4px 4px 0 #000, 0 0 40px rgba(225, 6, 0, 0.5);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 380px;
+      line-height: 1.55;
+      margin: 0 auto 42px;
+      font-weight: 500;
+    }
+
+    .subtitle strong {
+      color: var(--text);
+    }
+
+    .btn-download {
+      position: relative;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: var(--red);
+      color: #000;
+      border: none;
+      padding: 26px 72px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      box-shadow: 
+        8px 8px 0 #000,
+        0 0 0 3px var(--red);
+      border: 3px solid #000;
+      overflow: hidden;
+    }
+
+    .btn-download::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      transition: left 0.4s ease;
+    }
+
+    .btn-download:hover::before {
+      left: 100%;
+    }
+
+    .btn-download:hover {
+      background: var(--red-bright);
+      transform: translate(-4px, -4px);
+      box-shadow: 
+        12px 12px 0 #000,
+        0 0 0 3px var(--red-bright),
+        0 0 40px rgba(225, 6, 0, 0.4);
+    }
+
+    .btn-download:active {
+      transform: translate(3px, 3px);
+      box-shadow: 3px 3px 0 #000, 0 0 0 3px var(--red);
+    }
+
+    .btn-download .arrow {
+      display: inline-block;
+      margin-left: 14px;
+      font-size: 1.2em;
+      transition: transform 0.15s;
+    }
+
+    .btn-download:hover .arrow {
+      transform: translateY(3px);
+    }
+
+    .meta {
+      margin-top: 36px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      justify-content: center;
+      letter-spacing: 0.05em;
+    }
+
+    .meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      padding: 16px 32px;
+      border-top: 2px solid var(--border);
+      font-size: 0.65rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      background: #000;
+      letter-spacing: 0.05em;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s ease;
+      padding: 20px;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: #0a0a0a;
+      border: 4px solid var(--red);
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+      box-shadow: 
+        16px 16px 0 #000,
+        0 0 60px rgba(225, 6, 0, 0.35);
+      transform: scale(0.9) translateY(30px);
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .overlay.active .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      background: var(--red);
+      color: #000;
+      padding: 16px 22px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: #000;
+      line-height: 1;
+      padding: 0 2px;
+      font-weight: 700;
+      transition: transform 0.15s;
+    }
+
+    .modal-close:hover {
+      transform: scale(1.2);
+    }
+
+    .modal-body {
+      padding: 32px 26px 28px;
+    }
+
+    .warn-icon {
+      font-size: 3.2rem;
+      margin-bottom: 12px;
+      text-align: center;
+      filter: drop-shadow(0 0 12px rgba(255, 204, 0, 0.5));
+    }
+
+    .warn-title {
+      font-family: "Oswald", sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 22px;
+      text-align: center;
+      color: var(--yellow);
+      text-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
+    }
+
+    .warn-list {
+      list-style: none;
+      margin-bottom: 30px;
+    }
+
+    .warn-list li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 0;
+      border-bottom: 1px solid #222;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .warn-list li:last-child {
+      border-bottom: none;
+    }
+
+    .step-num {
+      background: var(--red);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.85rem;
+      min-width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: "Oswald", sans-serif;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-confirm {
+      flex: 1.4;
+      min-width: 150px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--red);
+      color: #000;
+      border: 3px solid #000;
+      padding: 18px 20px;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 #000;
+      transition: all 0.12s ease;
+    }
+
+    .btn-confirm:hover {
+      background: var(--red-bright);
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 #000;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      min-width: 120px;
+      font-family: "Oswald", sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--muted);
+      border: 2px solid #333;
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .btn-cancel:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    @media (max-width: 600px) {
+      header, footer {
+        padding: 16px 18px;
+      }
+      .btn-download {
+        padding: 22px 48px;
+        font-size: 1.25rem;
+      }
+      .modal-actions {
+        flex-direction: column;
+      }
+      h1 {
+        font-size: clamp(3.2rem, 16vw, 5.5rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      ROB<span>RUN SPOOFER</span>
+      <span class="logo-badge">CLIENT</span>
+    </div>
+    <div class="status">
+      <span class="status-dot"></span>
+      ONLINE
+    </div>
+  </header>
+
+  <main>
+    <div class="warning-strip">
+      <span>⚠ HIGH RISK SOFTWARE  —  RUN AS ADMINISTRATOR  —  DISABLE AV  —  ⚠ HIGH RISK SOFTWARE  —  RUN AS ADMINISTRATOR  —  DISABLE AV  —  </span>
+    </div>
+
+    <div class="content">
+      <div class="tag">v5.2 BUILD 2026</div>
+      <h1>ROB<span class="red">RUN</span></h1>
+      <p class="subtitle">
+         получил бан? скачай этот Spoofer<br />
+        <strong>Гарантия 6 месяцев</strong><br>Анти-Детект EasyAntiCheat
+      </p>
+
+      <button class="btn-download" id="downloadBtn">
+        СКАЧАТЬ <span class="arrow">↓</span>
+      </button>
+
+      <div class="meta">
+        <span>SIZE <strong>83 MB</strong></span>
+        <span>OS <strong>WIN 10/11</strong></span>
+        <span>Release <strong>12.11.2026</strong></span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span></span>
+    <span></span>
+  </footer>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <span>⚠ CRITICAL</span>
+        <button class="modal-close" id="closeBtn" aria-label="Закрыть">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="warn-icon">⚠️</div>
+        <div class="warn-title">Перед установкой</div>
+        <ul class="warn-list">
+          <li>
+            <span class="step-num">01</span>
+            <span>Выключите антивирус <strong>или</strong> добавь лаунчер в исключения</span>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <span>Запустите файл <strong>от имени администратора для полной работоспособности</strong></span>
+          </li>
+        </ul>
+        <div class="modal-actions">
+          <button class="btn-confirm" id="confirmBtn">ПОНЯЛ ХОЧУ СКАЧАТЬ</button>
+          <button class="btn-cancel" id="cancelBtn">ОТМЕНА</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const overlay = document.getElementById("overlay");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const closeBtn = document.getElementById("closeBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const confirmBtn = document.getElementById("confirmBtn");
+
+    function openModal() {
+      overlay.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      overlay.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    downloadBtn.addEventListener("click", openModal);
+    closeBtn.addEventListener("click", closeModal);
+    cancelBtn.addEventListener("click", closeModal);
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    confirmBtn.addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.href = "https://github.com/svinchick/pujj/releases/download/v1.0/SpooferVanish.zip";
+      link.download = "SpooferVanishCrack.exe";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      closeModal();
+    });
+  </script>
+</body>
+</html>
